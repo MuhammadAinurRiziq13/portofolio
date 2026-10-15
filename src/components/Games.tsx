@@ -5,22 +5,52 @@ import TypingSpeed from "./TypingSpeed";
 import Snake from "./Snake";
 import SlotMachine from "./SlotMachine";
 import RockPaperScissors from "./RockPaperScissors";
+import Game2048 from "./Game2048";
+import BugSweeper from "./BugSweeper";
 
 interface GamesProps {
   onBack: () => void;
 }
 
-const GAMES_LIST = [
+const GAMES_LIST: { id: string; name: string; icon: string; desc: string; secret?: boolean }[] = [
   { id: "tictactoe", name: "Tic Tac Toe", icon: "❌⭕", desc: "Classic 2-player game" },
   { id: "memory", name: "Memory Match", icon: "🃏", desc: "Tech stack edition" },
   { id: "typing", name: "Typing Test", icon: "⌨️", desc: "Paragraph typing test (WPM)" },
-  { id: "slotmachine", name: "Slot Machine", icon: "🎰", desc: "Try your luck!" },
+  { id: "slotmachine", name: "Slot Machine", icon: "🎰", desc: "Try your luck!", secret: true },
   { id: "snake", name: "Snake", icon: "🐍", desc: "Classic arcade action" },
   { id: "rps", name: "R.P.S", icon: "🪨", desc: "Rock Paper Scissors vs AI" },
+  { id: "2048", name: "2048", icon: "🔢", desc: "Merge tiles to reach 2048!" },
+  { id: "bugsweeper", name: "Bug Sweeper", icon: "🐛", desc: "Minesweeper, but make it debugging" },
 ];
+
+const SECRET_CLICKS_NEEDED = 5;
+const SLOT_UNLOCK_KEY = "rizz-slot-unlocked";
 
 const Games = ({ onBack }: GamesProps) => {
   const [activeGame, setActiveGame] = useState<string | null>(null);
+  const [slotUnlocked, setSlotUnlocked] = useState(() => sessionStorage.getItem(SLOT_UNLOCK_KEY) === "1");
+  const [secretClicks, setSecretClicks] = useState(0);
+
+  // Hidden entry point: click the "." of "The Arcade." title 5 times
+  // to unlock the Slot Machine — click 5 times again to hide it once more
+  const handleSecretDot = () => {
+    const n = secretClicks + 1;
+    if (n >= SECRET_CLICKS_NEEDED) {
+      const nextUnlocked = !slotUnlocked;
+      setSlotUnlocked(nextUnlocked);
+      setSecretClicks(0);
+      if (nextUnlocked) {
+        sessionStorage.setItem(SLOT_UNLOCK_KEY, "1");
+      } else {
+        sessionStorage.removeItem(SLOT_UNLOCK_KEY);
+        if (activeGame === "slotmachine") setActiveGame(null);
+      }
+    } else {
+      setSecretClicks(n);
+    }
+  };
+
+  const visibleGames = GAMES_LIST.filter(g => !g.secret || slotUnlocked || g.id === activeGame);
 
   const renderActiveGame = () => {
     switch (activeGame) {
@@ -30,6 +60,8 @@ const Games = ({ onBack }: GamesProps) => {
       case "slotmachine": return <SlotMachine />;
       case "snake": return <Snake />;
       case "rps": return <RockPaperScissors />;
+      case "2048": return <Game2048 />;
+      case "bugsweeper": return <BugSweeper />;
       default: return null;
     }
   };
@@ -53,7 +85,12 @@ const Games = ({ onBack }: GamesProps) => {
             <>
               <p className="section-label">Fun & Interactive</p>
               <h2 className="section-title">
-                The <span>Arcade.</span>
+                The <span>Arcade<span
+                  className="secret-dot"
+                  onClick={handleSecretDot}
+                  role="button"
+                  aria-hidden="true"
+                >.</span></span>
               </h2>
               <p style={{ color: "var(--color-muted)", fontSize: "var(--text-lg)", maxWidth: "600px", marginBottom: "var(--gap-xl)", lineHeight: 1.7 }}>
                 Pilih game yang ingin Anda mainkan.
@@ -72,10 +109,10 @@ const Games = ({ onBack }: GamesProps) => {
             </div>
           ) : (
             <div className="playground-grid">
-              {GAMES_LIST.map((game) => (
+              {visibleGames.map((game) => (
                 <div 
                   key={game.id} 
-                  className="game-card arcade-card" 
+                  className={`game-card arcade-card${game.secret ? " arcade-card--secret" : ""}`} 
                   onClick={() => setActiveGame(game.id)}
                   style={{ cursor: "pointer", transition: "transform 0.2s" }}
                 >

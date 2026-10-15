@@ -1800,6 +1800,29 @@ button, input, textarea {
   box-shadow: 8px 8px 0px var(--color-text);
 }
 
+/* Hidden easter-egg trigger: the "." in "The Arcade." title */
+.section-title span.secret-dot {
+  /* reset the generic .section-title span badge so the dot blends in */
+  display: inline;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  cursor: inherit;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Secretly unlocked slot card gets a subtle golden pulse */
+@keyframes secret-unlock {
+  0%   { box-shadow: 6px 6px 0px var(--color-shadow), 0 0 0 0 rgba(255, 225, 53, 0.9); }
+  100% { box-shadow: 6px 6px 0px var(--color-shadow), 0 0 0 18px rgba(255, 225, 53, 0); }
+}
+
+.arcade-card--secret {
+  animation: secret-unlock 900ms ease-out 2;
+}
+
 .game-header {
   background: var(--accent-yellow);
   padding: 1rem;
@@ -2507,6 +2530,254 @@ button, input, textarea {
 .rps-btn { font-size: 2.5rem; background: var(--color-bg); border: var(--border-thick); border-radius: 50%; width: 60px; height: 60px; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: transform 0.1s, box-shadow 0.1s; box-shadow: 2px 2px 0px var(--color-text); }
 .rps-btn:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0px var(--color-text); background: var(--accent-yellow); }
 .rps-btn:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px var(--color-text); }
+
+
+
+
+/* ============================================================
+   GAME 2048
+   ============================================================ */
+.g2048-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.g2048-scores {
+  display: flex;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+/* Sound on/off toggle — same ON/OFF idea as the Slot Machine */
+.g2048-sound-btn {
+  font-size: 1.3rem;
+  background: var(--color-surface);
+  border: var(--border-thick);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  padding: 0 0.9rem;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.g2048-sound-btn.on { background: var(--accent-yellow); }
+.g2048-sound-btn:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0px var(--color-text); }
+.g2048-sound-btn:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px var(--color-text); }
+
+.g2048-score-box {
+  background: var(--color-surface);
+  border: var(--border-thick);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  padding: 0.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 110px;
+}
+
+.g2048-score-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+}
+
+.g2048-score-value {
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.g2048-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  background: var(--color-surface);
+  border: var(--border-thick);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  padding: 8px;
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 1;
+}
+
+.g2048-cell {
+  background: var(--color-bg);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+/* Tiles float above the grid slots and slide with a position transition */
+.g2048-tile {
+  position: absolute;
+  width: calc((100% - 40px) / 4);
+  height: calc((100% - 40px) / 4);
+  left: calc(8px + var(--c) * ((100% - 40px) / 4 + 8px));
+  top: calc(8px + var(--r) * ((100% - 40px) / 4 + 8px));
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: var(--font-sans);
+  font-weight: 900;
+  font-size: clamp(1.1rem, 4.5vw, 1.6rem);
+  user-select: none;
+  z-index: 1;
+  transition: left 140ms ease-in-out, top 140ms ease-in-out;
+}
+
+/* Absorbed tile: slides under the merged result, then gets removed */
+.g2048-tile.ghost { z-index: 0; }
+
+/* Fresh tile scales in just after the slide finishes */
+.g2048-tile.new {
+  z-index: 2;
+  animation: g2048-appear 170ms ease 110ms backwards;
+}
+
+/* Merged tile pops right after landing */
+.g2048-tile.merged {
+  z-index: 2;
+  animation: g2048-pop 190ms ease 130ms backwards;
+}
+
+@keyframes g2048-appear {
+  from { opacity: 0; transform: scale(0.2); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes g2048-pop {
+  0%   { transform: scale(1); }
+  55%  { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* Tile colors per value — chunky neo-brutalist palette */
+.g2048-tile.t2    { background: #FFE9A0; }
+.g2048-tile.t4    { background: var(--accent-yellow); }
+.g2048-tile.t8    { background: var(--accent-orange); color: #fff; }
+.g2048-tile.t16   { background: #FF7A3D; color: #fff; }
+.g2048-tile.t32   { background: var(--accent-red); color: #fff; }
+.g2048-tile.t64   { background: #E03131; color: #fff; }
+.g2048-tile.t128  { background: var(--accent-pink); color: #fff; font-size: clamp(0.95rem, 3.8vw, 1.35rem); }
+.g2048-tile.t256  { background: var(--accent-purple); color: #fff; font-size: clamp(0.95rem, 3.8vw, 1.35rem); }
+.g2048-tile.t512  { background: #5F45E8; color: #fff; font-size: clamp(0.95rem, 3.8vw, 1.35rem); }
+.g2048-tile.t1024 { background: var(--accent-cyan); font-size: clamp(0.8rem, 3vw, 1.1rem); }
+.g2048-tile.t2048 { background: #0A0A0A; color: var(--accent-yellow); font-size: clamp(0.8rem, 3vw, 1.1rem); }
+
+/* Win / game-over overlay */
+.g2048-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(250, 250, 240, 0.92);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.25rem;
+  z-index: 2;
+}
+
+.g2048-overlay-text {
+  font-family: var(--font-sans);
+  font-weight: 900;
+  font-size: 1.8rem;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+.g2048-overlay-btns {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* On-screen D-pad (mobile) */
+.g2048-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 60px);
+  grid-template-rows: repeat(2, 60px);
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.g2048-ctrl-btn {
+  font-size: 1.4rem;
+  background: var(--color-surface);
+  border: var(--border-thick);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.g2048-ctrl-btn:hover { background: var(--accent-yellow); transform: translate(-2px, -2px); box-shadow: 4px 4px 0px var(--color-text); }
+.g2048-ctrl-btn:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px var(--color-text); }
+
+/* ============================================================
+   BUG SWEEPER (Minesweeper clone)
+   ============================================================ */
+.bugsweeper-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.bugsweeper-board {
+  display: grid;
+  gap: 4px;
+  background: var(--color-surface);
+  border: var(--border-thick);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  padding: 8px;
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 1;
+}
+
+.bugsweeper-cell {
+  aspect-ratio: 1;
+  background: var(--accent-yellow);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-weight: 900;
+  font-size: clamp(0.7rem, 2.5vw, 1rem);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.1s;
+}
+
+.bugsweeper-cell:hover:not(.revealed):not(:disabled) { transform: translate(-2px, -2px); }
+
+.bugsweeper-cell.revealed {
+  background: var(--color-bg);
+  box-shadow: none;
+  cursor: default;
+}
+
+.bugsweeper-cell.mine { background: var(--accent-red); }
 
 
 
