@@ -100,15 +100,15 @@ export const education = [
 
 // ── Experience ──────────────────────────────────────────────
 export const experiences = [
-  {
-    title:   "Junior Fullstack Developer",
-    company: "PT. Teknologi Sunan Drajat",
-    period:  "Jan 2026 – Sekarang",
-    points: [
-      "Mengembangkan aplikasi transaksi PPOB (Payment Point Online Bank) berbasis web menggunakan React dan Laravel mencakup alur transaksi, manajemen produk, dan integrasi API pihak ketiga.",
-      "Mengimplementasikan fitur dan antarmuka sesuai kebutuhan tim, serta melakukan debugging dan perbaikan bug pada aplikasi yang sedang berjalan.",
-    ],
-  },
+  // {
+  //   title:   "Junior Fullstack Developer",
+  //   company: "PT. Teknologi Sunan Drajat",
+  //   period:  "Jan 2026 – Sekarang",
+  //   points: [
+  //     "Mengembangkan aplikasi transaksi PPOB (Payment Point Online Bank) berbasis web menggunakan React dan Laravel mencakup alur transaksi, manajemen produk, dan integrasi API pihak ketiga.",
+  //     "Mengimplementasikan fitur dan antarmuka sesuai kebutuhan tim, serta melakukan debugging dan perbaikan bug pada aplikasi yang sedang berjalan.",
+  //   ],
+  // },
   {
     title:   "Fullstack Developer Intern",
     company: "PT. Teknologi Sunan Drajat",
